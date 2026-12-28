@@ -2,11 +2,9 @@ import './style.css';
 import { projects } from './data/projects.js';
 
 /**
- * Correo electrónico de contacto (opcional).
- * Completá esta constante cuando quieras mostrar tu correo como enlace directo:
- * Ejemplo: const CONTACT_EMAIL = 'tu-correo@ejemplo.com';
+ * Correo electrónico de contacto.
  */
-const CONTACT_EMAIL = '';
+const CONTACT_EMAIL = 'jazmingoncalves7@gmail.com';
 
 /**
  * Renderiza las tarjetas de proyectos definidas en src/data/projects.js.
@@ -28,6 +26,22 @@ function renderProjects() {
     number.className = 'project-number';
     number.textContent = String(index + 1).padStart(2, '0');
     top.appendChild(number);
+
+    if (project.status && project.status.trim()) {
+      const statusBadge = document.createElement('span');
+      statusBadge.className = 'project-status';
+      statusBadge.textContent = project.status.trim();
+      top.appendChild(statusBadge);
+    }
+
+    card.appendChild(top);
+
+    if (project.context && project.context.trim()) {
+      const context = document.createElement('p');
+      context.className = 'project-context';
+      context.textContent = project.context.trim();
+      card.appendChild(context);
+    }
 
     const title = document.createElement('h3');
     title.className = 'project-title';
@@ -55,7 +69,7 @@ function renderProjects() {
     const hasDemo = Boolean(project.demoUrl && project.demoUrl.trim());
 
     if (hasRepo) {
-      footer.appendChild(createExternalLink(project.repoUrl.trim(), 'Ver repositorio'));
+      footer.appendChild(createExternalLink(project.repoUrl.trim(), 'Ver en GitHub'));
     }
 
     if (hasDemo) {
@@ -65,11 +79,11 @@ function renderProjects() {
     if (!hasRepo && !hasDemo) {
       const pending = document.createElement('span');
       pending.className = 'project-pending';
-      pending.textContent = 'Enlace disponible próximamente';
+      pending.textContent = 'Código disponible próximamente';
       footer.appendChild(pending);
     }
 
-    card.append(top, title, description, tagList, footer);
+    card.append(title, description, tagList, footer);
     fragment.appendChild(card);
   });
 
@@ -87,8 +101,27 @@ function createExternalLink(url, label) {
 }
 
 /**
- * Renderiza el bloque de correo electrónico en la sección Contacto.
- * Si CONTACT_EMAIL está vacío, deja el espacio preparado sin inventar una dirección.
+ * Copia un texto al portapapeles con respaldo si la API Clipboard no está disponible.
+ */
+async function copyToClipboard(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.setAttribute('readonly', '');
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.select();
+  document.execCommand('copy');
+  document.body.removeChild(textarea);
+}
+
+/**
+ * Renderiza la tarjeta de correo electrónico con enlace mailto: y botón de copiar.
  */
 function renderContactEmail() {
   const slot = document.querySelector('#contact-email-slot');
@@ -101,21 +134,65 @@ function renderContactEmail() {
       <path d="m3 7 9 6 9-6" />
     </svg>
   `;
+  const copyIcon = `
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="9" y="9" width="13" height="13" rx="2" />
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+    </svg>
+  `;
+  const checkIcon = `
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M20 6 9 17l-5-5" />
+    </svg>
+  `;
 
   if (email) {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'contact-item contact-item--email';
+
     const link = document.createElement('a');
     link.href = `mailto:${email}`;
-    link.className = 'contact-item';
+    link.className = 'contact-item-main';
     link.innerHTML = `
       <span class="contact-item-icon" aria-hidden="true">${mailIcon}</span>
       <span class="contact-item-body">
         <span class="contact-item-label">Correo electrónico</span>
         <span class="contact-item-value"></span>
       </span>
-      <span class="contact-arrow" aria-hidden="true">↗</span>
     `;
     link.querySelector('.contact-item-value').textContent = email;
-    slot.replaceChildren(link);
+
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'copy-btn';
+    copyBtn.setAttribute('aria-label', `Copiar correo ${email}`);
+    copyBtn.innerHTML = `${copyIcon}<span class="copy-btn-text">Copiar</span>`;
+
+    const status = document.createElement('span');
+    status.className = 'sr-only';
+    status.setAttribute('aria-live', 'polite');
+
+    let resetTimer;
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await copyToClipboard(email);
+        copyBtn.classList.add('is-copied');
+        copyBtn.innerHTML = `${checkIcon}<span class="copy-btn-text">Copiado</span>`;
+        status.textContent = 'Correo copiado al portapapeles';
+
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => {
+          copyBtn.classList.remove('is-copied');
+          copyBtn.innerHTML = `${copyIcon}<span class="copy-btn-text">Copiar</span>`;
+          status.textContent = '';
+        }, 2000);
+      } catch {
+        status.textContent = 'No se pudo copiar el correo';
+      }
+    });
+
+    wrapper.append(link, copyBtn, status);
+    slot.replaceChildren(wrapper);
     return;
   }
 

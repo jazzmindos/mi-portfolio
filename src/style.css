@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Portfolio — Jazmín Goncalves
+   Portfolio — Jazmín Gonçalves
    Diseño minimalista en modo oscuro con CSS puro y adaptable a dispositivos.
    ========================================================================== */
 
@@ -107,6 +107,18 @@ button:focus-visible {
 
 .skip-link:focus {
   top: 14px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* Contenedor principal */
@@ -400,7 +412,7 @@ button:focus-visible {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   gap: 2.5rem;
-  align-items: start;
+  align-items: center;
 }
 
 .about-bio {
@@ -413,7 +425,7 @@ button:focus-visible {
 }
 
 .about-highlights {
-  padding: 1.5rem;
+  padding: 1.35rem 1.5rem;
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -422,11 +434,11 @@ button:focus-visible {
 .highlight-list {
   display: flex;
   flex-direction: column;
-  gap: 1.15rem;
+  gap: 0.9rem;
 }
 
 .highlight-item {
-  padding-bottom: 1.15rem;
+  padding-bottom: 0.9rem;
   border-bottom: 1px solid var(--border);
 }
 
@@ -455,13 +467,15 @@ button:focus-visible {
    ========================================================================== */
 .projects-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.35rem;
+  align-items: stretch;
 }
 
 .project-card {
   display: flex;
   flex-direction: column;
+  height: 100%;
   padding: 1.65rem;
   background: var(--bg-card);
   border: 1px solid var(--border);
@@ -480,13 +494,45 @@ button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 1rem;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
 }
 
 .project-number {
   font-family: var(--font-mono);
   font-size: 0.8rem;
   color: var(--accent);
+}
+
+.project-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  color: #fcd34d;
+  background: rgba(251, 191, 36, 0.09);
+  border: 1px solid rgba(251, 191, 36, 0.26);
+  border-radius: var(--radius-pill);
+}
+
+.project-status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fbbf24;
+  flex-shrink: 0;
+}
+
+.project-context {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+  margin-bottom: 0.45rem;
 }
 
 .project-title {
@@ -509,6 +555,7 @@ button:focus-visible {
   display: flex;
   flex-wrap: wrap;
   gap: 0.45rem;
+  margin-top: auto;
   margin-bottom: 1.35rem;
 }
 
@@ -614,15 +661,15 @@ button:focus-visible {
 
 .contact-links {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.48fr);
   gap: 1rem;
 }
 
 .contact-item {
   display: flex;
   align-items: center;
-  gap: 0.9rem;
-  padding: 1rem 1.15rem;
+  gap: 0.85rem;
+  padding: 0.95rem 1.05rem;
   background: var(--bg-elevated);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -630,10 +677,24 @@ button:focus-visible {
     transform var(--transition);
 }
 
-a.contact-item:hover {
+a.contact-item:hover,
+.contact-item--email:hover {
   border-color: var(--accent-border);
   background: var(--bg-card-hover);
   transform: translateY(-1px);
+}
+
+.contact-item--email {
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.contact-item-main {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+  flex: 1 1 220px;
 }
 
 .contact-item--pending {
@@ -644,8 +705,8 @@ a.contact-item:hover {
 .contact-item-icon {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
   border-radius: var(--radius-sm);
   color: var(--accent);
@@ -653,8 +714,8 @@ a.contact-item:hover {
 }
 
 .contact-item-icon svg {
-  width: 20px;
-  height: 20px;
+  width: 19px;
+  height: 19px;
 }
 
 .contact-item-body {
@@ -665,29 +726,66 @@ a.contact-item:hover {
 }
 
 .contact-item-label {
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   font-family: var(--font-mono);
   color: var(--text-muted);
 }
 
 .contact-item-value {
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   font-weight: 500;
   color: var(--text-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
 .contact-arrow {
   color: var(--text-muted);
   font-size: 1rem;
+  flex-shrink: 0;
   transition: transform var(--transition), color var(--transition);
 }
 
 a.contact-item:hover .contact-arrow {
   color: var(--accent);
   transform: translate(2px, -2px);
+}
+
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: 0.42rem 0.68rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: color var(--transition), background-color var(--transition),
+    border-color var(--transition);
+}
+
+.copy-btn svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.copy-btn:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--accent-border);
+}
+
+.copy-btn.is-copied {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
 }
 
 .contact-email-slot {
@@ -724,6 +822,16 @@ a.contact-item:hover .contact-arrow {
 /* ==========================================================================
    Responsive
    ========================================================================== */
+@media (max-width: 960px) {
+  .contact-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .contact-item--email {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (max-width: 860px) {
   .about-grid,
   .tech-grid {
@@ -732,6 +840,19 @@ a.contact-item:hover .contact-arrow {
 }
 
 @media (max-width: 720px) {
+  .projects-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .contact-links {
+    grid-template-columns: 1fr;
+  }
+
+  .contact-item--email {
+    grid-column: auto;
+    flex-wrap: wrap;
+  }
+
   .container {
     width: min(100% - 2rem, var(--container-max));
   }
